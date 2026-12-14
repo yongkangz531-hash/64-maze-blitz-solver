@@ -44,7 +44,10 @@ def solve(data: bytes) -> list:
             step >>= cols
         not_left = ~left
         not_right = ~right
-        visited = start
+        # Track the still-unvisited open cells instead of the visited
+        # set: each level then costs one AND plus one XOR-clear, with
+        # no fresh complement of a growing visited mask per level.
+        unvisited = open_mask & ~start
         frontier = start
         dist = 0
         while frontier:
@@ -56,8 +59,8 @@ def solve(data: bytes) -> list:
                 | ((frontier & not_right) >> 1)
                 | (frontier << cols)
                 | (frontier >> cols)
-            ) & open_mask & ~visited
-            visited |= frontier
+            ) & unvisited
+            unvisited &= ~frontier
             dist += 1
         else:
             answers.append(-1)
